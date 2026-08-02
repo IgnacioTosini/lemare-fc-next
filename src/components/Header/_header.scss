@@ -1,0 +1,68 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1200;
+  align-self: start;
+  width: 100%;
+  min-width: 0;
+  border-bottom: 1px solid rgba(31, 34, 36, .1);
+  color: #222628;
+  background: rgba(250, 250, 248, .94);
+  backdrop-filter: blur(14px);
+}
+
+.headerInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: min(100%, 1280px);
+  min-height: 68px;
+  margin: 0 auto;
+  padding: 0 clamp(18px, 4vw, 44px);
+}
+
+.logoLink { display: inline-flex; align-items: center; gap: 11px; min-width: 0; }
+.logo { flex: 0 0 auto; width: 46px; height: 46px; object-fit: contain; }
+.headerBrand { display: grid; gap: 1px; text-align: left; strong { color: #5a1a1f; font-size: 15px; line-height: 1.1; } small { color: #747b80; font-size: 10px; font-weight: 650; text-transform: uppercase; } }
+.headerLinks, .headerActions { display: flex; align-items: center; }
+.headerLinks { gap: 14px; }
+.headerActions { gap: 6px; }
+
+.themeToggle, .menuToggle {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #d9dddf;
+  border-radius: 5px;
+  color: #4b5257;
+  background: #fff;
+  cursor: pointer;
+  transition: color .18s ease, border-color .18s ease, background-color .18s ease;
+  svg { width: 18px; height: 18px; }
+  &:hover { color: #7c2027; border-color: #b9797e; background: #faf3f3; }
+  &:focus-visible { outline: 3px solid rgba(124, 32, 39, .18); outline-offset: 2px; }
+}
+
+.menuToggle { display: none; }
+
+body.dark {
+  .header { border-color: #3d4245; color: #f2f3f3; background: rgba(28, 30, 32, .94); }
+  .headerBrand { strong { color: #ffd6d8; } small { color: #aeb5b9; } }
+  .themeToggle, .menuToggle { color: #e8eaeb; border-color: #50565a; background: #303437; &:hover { color: #ffd6d8; border-color: #a55e64; background: #3d2d30; } }
+}
+
+@media (max-width: 900px) {
+  .headerInner { min-height: 62px; padding-inline: 14px; }
+  .logo { width: 42px; height: 42px; }
+  .headerBrand small { display: none; }
+  .menuToggle { display: grid; }
+}
+
+@media (max-width: 380px) {
+  .headerBrand strong { font-size: 13px; }
+  .headerInner { gap: 10px; padding-inline: 10px; }
+}

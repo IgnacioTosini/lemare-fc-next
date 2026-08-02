@@ -1,0 +1,106 @@
+@use '../../styles/variables' as *;
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2600;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(20, 22, 24, .72);
+}
+
+.modalContent {
+  width: min(980px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  border-radius: 8px;
+  color: #24272a;
+  background: #fff;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, .3);
+
+  > form { display: flex; flex-direction: column; min-height: 0; }
+  .error { margin: 0; color: #b42318; font-size: 12px; font-weight: 600; }
+}
+
+.playerModalHeader {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 82px;
+  padding: 16px 22px;
+  border-bottom: 1px solid #e0e4e7;
+  background: #fff;
+
+  .close {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 5px;
+    color: #4f565c;
+    background: #f0f2f3;
+    cursor: pointer;
+    svg { width: 20px; height: 20px; }
+  }
+}
+
+.playerModalTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+
+  > span { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 6px; color: #7c2027; background: #f7e8e9; svg { width: 21px; height: 21px; } }
+  p { color: #7c2027; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+  h2 { margin-top: 2px; font-size: 21px; line-height: 1.2; letter-spacing: 0; }
+}
+
+.playerFormBody { min-height: 0; }
+.playerFormSection {
+  display: grid;
+  grid-template-columns: 165px minmax(0, 1fr);
+  gap: 24px;
+  padding: 24px 22px;
+  border-bottom: 1px solid #e7eaec;
+
+  > header { display: flex; align-items: flex-start; gap: 10px; > span { display: grid; place-items: center; flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; color: #7c2027; background: #f7e8e9; font-size: 11px; font-weight: 800; } h3 { font-size: 14px; line-height: 1.3; } p { margin-top: 4px; color: #747b81; font-size: 12px; line-height: 1.4; } }
+}
+
+.buttonContainer {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 22px;
+  border-top: 1px solid #dfe3e6;
+  background: #fff;
+
+  button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 9px 16px; border-radius: 5px; font: inherit; font-weight: 750; cursor: pointer; }
+  .cancelButton { border: 1px solid #cbd1d5; color: #303438; background: #fff; }
+  .saveButton { border: 1px solid #7c2027; color: #fff; background: #7c2027; &:hover { background: #54151b; } &:disabled { opacity: .6; cursor: wait; } }
+}
+
+body.dark {
+  .modalContent, .playerModalHeader, .buttonContainer { color: #f0f1f2; background: #292d30; }
+  .playerModalHeader, .playerFormSection, .buttonContainer { border-color: #464c50; }
+  .playerModalHeader .close, .buttonContainer .cancelButton { color: #f0f1f2; background: #353a3e; border-color: #555c61; }
+  .playerFormSection > header p { color: #afb5ba; }
+}
+
+@media (max-width: 700px) {
+  .modal { padding: 0; }
+  .modalContent { width: 100%; max-height: 100dvh; min-height: 100dvh; border-radius: 0; }
+  .playerFormSection { grid-template-columns: 1fr; gap: 16px; padding: 20px 16px; > header { align-items: center; } }
+  .playerModalHeader { padding: 14px 16px; }
+  .playerModalTitle > span { display: none; }
+  .buttonContainer { display: grid; grid-template-columns: 1fr 1fr; padding: 14px 16px; }
+}

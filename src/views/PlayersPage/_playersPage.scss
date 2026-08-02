@@ -1,0 +1,284 @@
+.playersPage {
+    width: 100%;
+    color: #17191a;
+    background: #f4f5f5;
+}
+
+.playersPageHeader,
+.playerList,
+.emptyRoster {
+    width: min(100%, 1280px);
+    margin-inline: auto;
+    padding-inline: clamp(22px, 5vw, 64px);
+}
+
+.playersPageHeader {
+    padding-top: clamp(64px, 8vw, 104px);
+    padding-bottom: clamp(42px, 6vw, 72px);
+    border-bottom: 1px solid #d7dadc;
+}
+
+.playersEyebrow {
+    display: block;
+    margin-bottom: 18px;
+    color: #8a2028;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.playersHeaderLayout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr);
+    align-items: end;
+    gap: clamp(36px, 8vw, 112px);
+
+    h1 {
+        max-width: 720px;
+        font-size: clamp(42px, 5.6vw, 72px);
+        line-height: .98;
+        letter-spacing: 0;
+        text-wrap: balance;
+    }
+}
+
+.playersHeaderIntro {
+    display: grid;
+    gap: 24px;
+
+    > p {
+        max-width: 500px;
+        color: #62686c;
+        font-size: 16px;
+        line-height: 1.65;
+    }
+}
+
+.rosterTotal {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1px solid #c9cdcf;
+
+    strong {
+        color: #7c2027;
+        font-size: 30px;
+        line-height: 1;
+    }
+
+    span {
+        color: #62686c;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+}
+
+.playerList {
+    display: grid;
+    padding-top: 22px;
+    padding-bottom: clamp(72px, 9vw, 120px);
+}
+
+.playerGroup {
+    min-width: 0;
+    padding-block: clamp(36px, 5vw, 64px);
+    border-bottom: 1px solid #d7dadc;
+
+    &:last-child {
+        border-bottom: 0;
+    }
+}
+
+.positionHeader {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 24px;
+
+    h2 {
+        font-size: clamp(25px, 3vw, 36px);
+        line-height: 1.1;
+        letter-spacing: 0;
+    }
+}
+
+.positionIndex {
+    color: #8a2028;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.positionCount {
+    color: #747a7e;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.playerCards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(12px, 1.6vw, 20px);
+    min-width: 0;
+}
+
+.positionHeaderSkeleton {
+    width: min(240px, 60%);
+    height: 34px;
+    border-radius: 4px;
+    background: #dde0e1;
+    animation: rosterPulse 1.4s ease-in-out infinite;
+}
+
+.emptyRoster {
+    display: grid;
+    justify-items: start;
+    gap: 10px;
+    min-height: 420px;
+    align-content: center;
+
+    > span {
+        color: #8a2028;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+
+    h2 {
+        font-size: clamp(28px, 4vw, 44px);
+        letter-spacing: 0;
+    }
+
+    p {
+        color: #62686c;
+        line-height: 1.6;
+    }
+}
+
+body.dark {
+    .playersPage {
+        color: #eef0f1;
+        background: #1f2224;
+    }
+
+    .playersPageHeader,
+    .playerGroup {
+        border-color: #3d4245;
+    }
+
+    .playersEyebrow,
+    .positionIndex,
+    .emptyRoster > span {
+        color: #ef9da3;
+    }
+
+    .playersHeaderIntro > p,
+    .positionCount,
+    .emptyRoster p {
+        color: #adb3b7;
+    }
+
+    .rosterTotal {
+        border-color: #484d50;
+
+        strong {
+            color: #f0aeb3;
+        }
+
+        span {
+            color: #bfc4c7;
+        }
+    }
+
+    .positionHeaderSkeleton {
+        background: #363a3d;
+    }
+}
+
+@keyframes rosterPulse {
+    50% { opacity: .55; }
+}
+
+@media (max-width: 1000px) {
+    .playerCards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .playersPageHeader,
+    .playerList,
+    .emptyRoster {
+        padding-inline: 16px;
+    }
+
+    .playersHeaderLayout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+
+        h1 {
+            font-size: 44px;
+        }
+    }
+
+    .playersHeaderIntro {
+        gap: 18px;
+    }
+
+    .playerCards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .playersPageHeader {
+        padding-top: 48px;
+        padding-bottom: 40px;
+    }
+
+    .playersHeaderLayout h1 {
+        font-size: 38px;
+    }
+
+    .playersHeaderIntro > p {
+        font-size: 15px;
+    }
+
+    .playerList {
+        padding-top: 8px;
+        padding-bottom: 64px;
+    }
+
+    .playerGroup {
+        padding-block: 36px;
+    }
+
+    .positionHeader {
+        grid-template-columns: 34px minmax(0, 1fr);
+        gap: 8px;
+        margin-bottom: 18px;
+
+        h2 {
+            font-size: 27px;
+        }
+    }
+
+    .positionCount {
+        grid-column: 2;
+        margin-top: -3px;
+    }
+
+    .playerCards {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .positionHeaderSkeleton {
+        animation: none;
+    }
+}

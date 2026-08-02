@@ -1,0 +1,122 @@
+@keyframes rowActionSpin { to { transform: rotate(360deg); } }
+
+.tablePlayers tbody {
+  tr { height: 70px; color: #25292c; background: #fff; transition: background-color .18s ease; &:hover { background: #fafbfb; } &.inactivePlayerRow { color: #777f85; background: #fafafa; } }
+  td { padding: 10px 14px; border-bottom: 1px solid #e8ebed; text-align: left; vertical-align: middle; white-space: nowrap; &:first-child { width: 64px; } &:last-child { width: 132px; } }
+  tr:last-child td { border-bottom: 0; }
+}
+
+.playerId { color: #858c91; font-size: 12px; font-weight: 750; }
+.playerName { color: inherit; font-size: 14px; font-weight: 750; }
+.playerImage { display: block; width: 44px; height: 44px; border: 2px solid #fff; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px #dbe0e3; }
+
+.positionBadge { display: inline-flex; align-items: center; min-height: 27px; padding: 4px 9px; border: 1px solid transparent; border-radius: 5px; font-size: 12px; font-weight: 750; }
+.position-admin { color: #8a4b08; background: #fff7e6; border-color: #f7d99c; }
+.position-arquero { color: #796100; background: #fff9d9; border-color: #eadb7d; }
+.position-defensor { color: #175cd3; background: #eff4ff; border-color: #c7d7fe; }
+.position-mediocampista { color: #067647; background: #ecfdf3; border-color: #abefc6; }
+.position-delantero { color: #b42318; background: #fef3f2; border-color: #fecdca; }
+.position-staff { color: #6938a8; background: #f4f0ff; border-color: #d9d0ff; }
+.position-default { color: #4f565c; background: #f1f3f4; border-color: #dce1e4; }
+
+.playerStatusBadge { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 750; > span { width: 7px; height: 7px; border-radius: 50%; } &.active { color: #067647; background: #ecfdf3; > span { background: #12b76a; } } &.inactive { color: #667078; background: #f0f2f3; > span { background: #98a2a9; } } }
+
+.playerRowActions { display: flex; align-items: center; justify-content: flex-end; gap: 5px; min-width: 112px; button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid #d8dde0; border-radius: 5px; color: #50575d; background: #fff; cursor: pointer; transition: color .18s ease, border-color .18s ease, background-color .18s ease; svg { width: 16px; height: 16px; } &:hover { color: #7c2027; border-color: #b77075; background: #fcf6f6; } &:disabled { opacity: .5; cursor: wait; } &.deleteAction:hover { color: #b42318; border-color: #e3a5a0; background: #fff4f3; } .spin { animation: rowActionSpin .8s linear infinite; } } }
+
+body.dark .tablePlayers tbody {
+  tr { color: #edf0f1; background: #292d30; &:hover { background: #31363a; } &.inactivePlayerRow { color: #9fa6ab; background: #25292c; } }
+  td { border-color: #41474b; }
+  .playerImage { border-color: #292d30; box-shadow: 0 0 0 1px #555c61; }
+  .playerRowActions button { color: #d2d6d9; background: #34393d; border-color: #555c61; &:hover { color: #ffb7bb; border-color: #a85b61; background: #443033; } }
+}
+
+@media (max-width: 700px) {
+  .tablePlayers tbody {
+    display: grid;
+    gap: 12px;
+
+    tr {
+      display: grid;
+      grid-template-columns: 68px minmax(0, 1fr);
+      height: auto;
+      overflow: hidden;
+      border: 1px solid #dce1e4;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(27, 31, 34, .04);
+    }
+
+    td {
+      width: auto !important;
+      min-width: 0;
+      min-height: 43px;
+      padding: 9px 14px;
+      white-space: normal;
+
+      &::before {
+        content: attr(data-label);
+        flex: 0 0 auto;
+        color: #747c82;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      &:nth-child(1) {
+        grid-column: 2;
+        grid-row: 1;
+        min-height: 0;
+        padding: 14px 14px 0;
+        border: 0;
+        &::before { display: none; }
+      }
+
+      &:nth-child(2) {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        align-self: center;
+        min-height: 0;
+        padding: 14px 0 14px 14px;
+        border: 0;
+        &::before { display: none; }
+      }
+
+      &:nth-child(3) {
+        grid-column: 2;
+        grid-row: 2;
+        min-height: 0;
+        padding: 3px 14px 14px;
+        border: 0;
+        &::before { display: none; }
+      }
+
+      &:nth-child(n + 4) {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      &:nth-child(9) {
+        display: block;
+        padding-block: 12px;
+        &::before { display: block; margin-bottom: 9px; }
+      }
+    }
+
+    .playersEmptyRow { display: block; }
+    .playersEmptyState { display: grid; min-height: 120px; place-items: center; border: 0; &::before { display: none; } }
+  }
+
+  .playerImage { width: 52px; height: 52px; }
+  .playerName { display: block; overflow-wrap: anywhere; font-size: 16px; }
+  .playerRowActions {
+    width: 100%;
+    min-width: 0;
+    justify-content: flex-end;
+    gap: 8px;
+    button { width: 40px; height: 40px; }
+  }
+
+  body.dark .tablePlayers tbody tr { border-color: #444a4e; box-shadow: none; }
+}

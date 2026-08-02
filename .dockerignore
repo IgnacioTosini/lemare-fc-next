@@ -1,0 +1,9 @@
+.git
+.next
+node_modules
+playwright-report
+test-results
+.lighthouseci
+.env*
+postgres
+npm-debug.log*

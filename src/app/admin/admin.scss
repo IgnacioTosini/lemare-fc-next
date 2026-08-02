@@ -1,0 +1,24 @@
+.adminRouteLayout { min-width: 0; min-height: 100dvh; }
+
+.adminLogin {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 24px;
+  color: #24272a;
+  background: #f1f3f4;
+
+  form { display: grid; gap: 22px; width: min(100%, 390px); padding: 28px; border: 1px solid #dce1e4; border-radius: 8px; background: #fff; box-shadow: 0 18px 50px rgba(26, 29, 31, .1); }
+  label { display: grid; gap: 7px; color: #4f565c; font-size: 13px; font-weight: 750; }
+  button { display: flex; align-items: center; justify-content: space-between; min-height: 45px; padding: 9px 14px; border: 1px solid #7c2027; border-radius: 5px; color: #fff; background: #7c2027; font: inherit; font-weight: 800; cursor: pointer; &:hover { background: #54151b; } &:disabled { opacity: .6; cursor: wait; } }
+  .error { padding: 9px 10px; border-left: 3px solid #b42318; color: #8d1b13; background: #fff2f0; font-size: 12px; }
+  .adminAttempts { margin-top: -12px; color: #747b81; font-size: 12px; text-align: right; }
+}
+
+.adminLoginBrand { display: flex; align-items: center; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid #e2e5e7; img { flex: 0 0 auto; border-radius: 6px; } div { display: grid; gap: 2px; } strong { font-size: 15px; } span { color: #747b81; font-size: 12px; } }
+.adminLoginHeading { h1 { font-size: 25px; line-height: 1.2; letter-spacing: 0; } p { margin-top: 6px; color: #747b81; font-size: 13px; } }
+.adminPasswordField { position: relative; display: flex; align-items: center; svg { position: absolute; left: 12px; color: #747b81; } input { width: 100%; min-height: 44px; padding: 9px 11px 9px 38px; border: 1px solid #c7cdd1; border-radius: 5px; color: #24272a; background: #fff; font: inherit; outline: none; &:focus { border-color: #7c2027; box-shadow: 0 0 0 3px rgba(124, 32, 39, .1); } } }
+
+body.dark .adminLogin { color: #f0f1f2; background: #202326; form { background: #292d30; border-color: #464c50; } label { color: #d7dbde; } .adminLoginBrand { border-color: #464c50; span { color: #afb5ba; } } .adminLoginHeading p, .adminAttempts { color: #afb5ba; } .adminPasswordField input { color: #f0f1f2; background: #32373a; border-color: #555c61; } }
+
+@media (max-width: 480px) { .adminLogin { padding: 0; align-items: stretch; form { align-content: center; width: 100%; min-height: 100dvh; padding: 24px 20px; border: 0; border-radius: 0; box-shadow: none; } } }

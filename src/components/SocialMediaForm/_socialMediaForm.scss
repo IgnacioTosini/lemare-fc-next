@@ -1,0 +1,9 @@
+.socialMediaForm { min-width: 0; }
+.socialMediaFields { display: grid; gap: 10px; }
+.addButton { display: inline-flex; align-items: center; justify-content: center; gap: 7px; justify-self: start; min-height: 38px; padding: 7px 12px; border: 1px solid #7c2027; border-radius: 5px; color: #7c2027; background: #fff; font: inherit; font-size: 13px; font-weight: 750; cursor: pointer; &:disabled { opacity: .45; cursor: not-allowed; } }
+.socialEmpty { display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 0 12px; border: 1px dashed #d4d9dc; border-radius: 6px; color: #747b81; font-size: 13px; svg { color: #7c2027; } }
+.socialMediaContainer { display: grid; grid-template-columns: minmax(150px, .7fr) minmax(220px, 1.3fr) 36px; align-items: end; gap: 10px; padding: 12px; border: 1px solid #e0e4e7; border-radius: 6px; label { display: grid; gap: 6px; min-width: 0; color: #4d555b; font-size: 12px; font-weight: 750; } input, select { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid #cbd1d5; border-radius: 5px; color: #25292c; background: #fff; font: inherit; outline: none; &:focus { border-color: #7c2027; box-shadow: 0 0 0 3px rgba(124, 32, 39, .1); } } .removeSocial { display: grid; place-items: center; width: 36px; height: 40px; border: 1px solid #edc5c1; border-radius: 5px; color: #b42318; background: #fff5f4; cursor: pointer; } }
+
+body.dark { .addButton { color: #ffb7bb; background: #292d30; border-color: #a84b52; } .socialEmpty { color: #b7bdc1; border-color: #50565a; } .socialMediaContainer { border-color: #464c50; label { color: #d6dadd; } input, select { color: #f0f1f2; background: #32373a; border-color: #555c61; } .removeSocial { color: #ffaaa3; background: #442a2a; border-color: #74423f; } } }
+
+@media (max-width: 600px) { .socialMediaContainer { grid-template-columns: 1fr 40px; label:first-child { grid-column: 1 / -1; } } .addButton { width: 100%; } }

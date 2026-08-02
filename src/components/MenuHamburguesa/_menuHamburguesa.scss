@@ -1,0 +1,10 @@
+.menuHamburguesa { position: fixed; inset: 0; z-index: 1300; visibility: hidden; pointer-events: none; }
+.mobileMenuBackdrop { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; background: rgba(15, 17, 18, .58); }
+.mobileMenuPanel { position: absolute; top: 0; right: 0; display: flex; flex-direction: column; width: min(88vw, 380px); height: 100dvh; padding: 20px; color: #25292c; background: #fafaf8; box-shadow: -20px 0 50px rgba(0, 0, 0, .2); }
+.mobileMenuHeading { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid #dfe3e5; > div { display: grid; gap: 3px; } span { color: #7c2027; font-size: 11px; font-weight: 800; } strong { font-size: 18px; } button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid #d6dbde; border-radius: 5px; color: #3f464a; background: #fff; cursor: pointer; svg { width: 19px; height: 19px; } } }
+.menuHamburguesaList { display: grid; gap: 3px; margin-top: 18px; list-style: none; }
+.menuHamburguesaLink { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 12px; border-radius: 5px; color: #303538; font-size: 15px; font-weight: 700; transition: color .18s ease, background-color .18s ease; svg { width: 17px; height: 17px; color: #8c9499; } &:hover, &.active { color: #7c2027; background: #f3e7e8; } &.active svg { color: #7c2027; } }
+.mobileMenuFooter { margin-top: auto; padding: 18px 4px 4px; border-top: 1px solid #dfe3e5; color: #747b80; font-size: 12px; }
+body.dark { .mobileMenuPanel { color: #f0f2f2; background: #25292b; } .mobileMenuHeading { border-color: #454a4e; span { color: #f2aeb3; } button { color: #eff1f2; border-color: #50565a; background: #32373a; } } .menuHamburguesaLink { color: #e6e9ea; svg { color: #9ea5a9; } &:hover, &.active { color: #ffd6d8; background: #3b2d2f; } &.active svg { color: #ffd6d8; } } .mobileMenuFooter { color: #aeb4b8; border-color: #454a4e; } }
+
+@media (min-width: 901px) { .menuHamburguesa { display: none; } }

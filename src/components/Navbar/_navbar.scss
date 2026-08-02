@@ -1,0 +1,6 @@
+.navbarNav { display: flex; align-items: center; gap: 2px; list-style: none; }
+.navLink { position: relative; display: flex; align-items: center; min-height: 42px; padding: 0 12px; border-radius: 5px; color: #34383b; font-size: 13px; font-weight: 700; white-space: nowrap; transition: color .18s ease, background-color .18s ease; &::after { position: absolute; right: 12px; bottom: 4px; left: 12px; height: 2px; background: #7c2027; content: ''; opacity: 0; transform: scaleX(.4); transition: opacity .18s ease, transform .18s ease; } &:hover { color: #7c2027; background: #f7eeee; } &.active { color: #7c2027; &::after { opacity: 1; transform: scaleX(1); } } }
+
+body.dark { .navLink { color: #d9dddf; &:hover { color: #ffd6d8; background: #3a2d2f; } &.active { color: #ffd6d8; } &::after { background: #d96870; } } }
+
+@media (max-width: 900px) { .navbar { display: none; } }

@@ -1,0 +1,540 @@
+@use '../../styles/variables' as *;
+
+@keyframes shine {
+    0% {
+        background-position: -200%;
+    }
+
+    100% {
+        background-position: 200%;
+    }
+}
+
+@keyframes rainbowShadowMove {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    100% {
+        background-position: 100% 50%;
+    }
+}
+
+body.dark .playerCard {
+    @include theme(dark);
+    box-shadow: 0 4px 8px $shadow-color-dark;
+
+    &:hover {
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.349);
+        cursor: pointer;
+        transform: scale(1.02);
+        background: $background-color-dark;
+        animation: none;
+        background-clip: border-box;
+        -webkit-background-clip: border-box;
+        -webkit-text-fill-color: currentColor;
+
+        .playerNumberContainer {
+            .playerNumber {
+                color: #fff;
+                background: none;
+                animation: none;
+                -webkit-text-fill-color: #fff;
+            }
+        }
+    }
+}
+
+body.light .playerCard {
+    @include theme(light);
+}
+
+.playerCard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 300px;
+    max-width: 300px;
+    max-height: 390px;
+    box-shadow: 0 4px 8px $shadow-color;
+    background-color: $background-color;
+    border-radius: 1rem;
+    overflow: hidden;
+    border: 1px solid $secondary-hover-color;
+    transition: all 0.3s ease-in-out;
+    list-style: none;
+    text-decoration: none;
+    color: $primary-color;
+
+    &.rainbow-shadow:hover {
+        box-shadow:
+            0 0 0 2px rgba(90, 26, 26, 0.15),
+            /* halo bordo sutil */
+            0 0 16px 4px $secondary-color,
+            /* bordo principal */
+            0 0 24px 8px $secondary-color-dark,
+            /* bordo claro */
+            0 0 9px 2px $hover-color,
+            /* bordo oscuro */
+            0 0 20px 16px $secondary-hover-color;
+        transition: box-shadow 0.3s;
+    }
+
+    .playerImageContainer {
+        display: block;
+        width: 100%;
+        height: 75%;
+        min-height: 200px;
+        overflow: hidden;
+        position: relative;
+
+        .galleryImage {
+            width: 100%;
+            height: 100%;
+
+            .playerImage {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+        }
+
+        .playerPresentationVideo {
+            position: absolute;
+            inset: 0;
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            background: #111;
+        }
+
+        .presentationBadge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            border: 1px solid rgba(255, 255, 255, .55);
+            border-radius: 50%;
+            color: #fff;
+            background: rgba(28, 30, 32, .72);
+            pointer-events: none;
+            z-index: 2;
+
+            svg { width: 14px; height: 14px; margin-left: 2px; }
+        }
+
+        .noImage {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: $secondary-hover-color;
+            color: $tertiary-color;
+            font-size: $font-size-medium;
+        }
+
+        .playerNumberContainer {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            bottom: 0px;
+            right: 0px;
+            background-color: $secondary-color;
+            height: 2rem;
+            border-radius: 1rem 0 0 0;
+
+            .playerNumber {
+                color: white;
+                font-size: $font-size-large;
+                font-weight: $font-weight-bold;
+                padding: 0.5rem 1rem;
+                z-index: 1;
+            }
+        }
+    }
+
+    .otherImages {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 1rem;
+        gap: 1rem;
+        list-style: none;
+        max-width: 15rem;
+        overflow-x: auto;
+
+        .secondaryImage {
+            border-radius: 5%;
+
+            img {
+                max-width: 5rem;
+                max-height: 5rem;
+                border-radius: 5%;
+            }
+        }
+    }
+
+    .playerInfo {
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        justify-content: center;
+        width: 100%;
+        padding: 1rem;
+        text-align: center;
+        margin-top: 1rem;
+
+        h2 {
+            font-size: $font-size-large;
+            font-weight: $font-weight-bold;
+            margin: 0;
+        }
+
+        p {
+            font-size: $font-size-small;
+            color: $tertiary-color;
+            margin: 0;
+        }
+    }
+
+    &:hover {
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.349);
+        cursor: pointer;
+        transform: scale(1.02);
+        background: $background-color;
+        animation: none;
+        background-clip: border-box;
+        -webkit-background-clip: border-box;
+        -webkit-text-fill-color: currentColor;
+
+        .playerNumberContainer {
+            .playerNumber {
+                color: #fff;
+                background: none;
+                animation: none;
+                -webkit-text-fill-color: #fff;
+            }
+        }
+    }
+
+    .playerInfoExpanded {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        gap: 0.5rem;
+        padding: 1rem;
+
+        svg {
+            width: 24px;
+            height: 24px;
+
+            &:hover {
+                fill: $secondary-color;
+            }
+        }
+    }
+
+    &.expanded {
+        height: fit-content;
+    }
+
+    &.shiny {
+        position: relative;
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.2));
+        background-size: 200%;
+        animation: shine 2s infinite linear;
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+}
+
+body.dark .playerCard.rainbow-shadow:hover {
+    box-shadow:
+        0 0 0 2px rgba(90, 26, 26, 0.25),
+        /* halo bordo sutil */
+        0 0 12px 2px $secondary-color-dark,
+        /* bordo claro */
+        0 0 12px 12px $secondary-color,
+        /* bordo principal */
+        0 0 20px 6px $hover-color-dark,
+        /* bordo oscuro */
+}
+
+.individualCard {
+    @extend .playerCard;
+    max-height: none;
+
+    .playerImageContainer {
+        .playerNumberContainer {
+            bottom: 3px;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .playerCard .presentationBadge { display: none; }
+}
+
+.playersPage .rosterPlayerCard {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+    overflow: hidden;
+    isolation: isolate;
+    border: 1px solid #c9ced0;
+    border-radius: 6px;
+    color: #17191a;
+    background: #fff;
+    box-shadow: none;
+    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+
+    &::before { display: none; }
+
+    .playerImageContainer {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        aspect-ratio: 4 / 5;
+        background: #e7e9ea;
+
+        &::after { display: none; }
+
+        .playerImage,
+        .noImage {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            transition: transform .35s ease;
+        }
+
+        .playerPresentationVideo,
+        .playerPresentationPoster {
+            // Cloudinary entrega 2:3 y el marco del plantel usa 4:5.
+            transform: scale(1.2);
+            transform-origin: center;
+        }
+
+        .playerNumberContainer {
+            right: auto;
+            bottom: auto;
+            top: 14px;
+            left: 14px;
+            z-index: 4;
+            min-width: 0;
+            height: auto;
+            justify-content: center;
+            border-radius: 0;
+            background: transparent;
+
+            .playerNumber {
+                padding: 0;
+                color: #fff;
+                font-size: 36px;
+                font-weight: 800;
+                line-height: .9;
+                text-shadow: 0 2px 14px rgba(0, 0, 0, .45);
+            }
+        }
+    }
+
+    .presentationBadge {
+        top: 14px;
+        right: 14px;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba(23, 25, 26, .8);
+    }
+
+    .playerInfo {
+        position: relative;
+        right: auto;
+        bottom: auto;
+        left: auto;
+        z-index: 3;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 24px;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        margin: 0;
+        padding: 16px 16px 17px;
+        border-top: 3px solid #8a2028;
+        background: #fff;
+        text-align: left;
+    }
+
+    .playerInfoCopy {
+        display: grid;
+        min-width: 0;
+        gap: 4px;
+    }
+
+    .playerInfo h2 {
+        color: #17191a;
+        background: none;
+        animation: none;
+        font-size: 19px;
+        line-height: 1.15;
+        letter-spacing: 0;
+        text-wrap: balance;
+        -webkit-text-fill-color: #17191a;
+    }
+
+    .playerInfo .playerPosition {
+        margin: 0;
+        color: #8a2028;
+        background: none;
+        animation: none;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        -webkit-text-fill-color: #8a2028;
+    }
+
+    .profileArrow {
+        position: relative;
+        z-index: 4;
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        border: 0;
+        border-radius: 0;
+        color: #555b5e;
+        background: transparent;
+        transition: color .2s ease, transform .2s ease;
+
+        svg {
+            width: 17px;
+            height: 17px;
+        }
+    }
+
+    &:hover {
+        color: #17191a;
+        border-color: #777d80;
+        background: #fff;
+        background-clip: border-box;
+        box-shadow: none;
+        transform: none;
+        animation: none;
+        -webkit-background-clip: border-box;
+        -webkit-text-fill-color: currentColor;
+
+        .playerImageContainer .playerImage:not(.playerPresentationVideo):not(.playerPresentationPoster) {
+            transform: none;
+        }
+
+        .playerNumberContainer .playerNumber {
+            color: #fff;
+            background: none;
+            animation: none;
+            -webkit-text-fill-color: #fff;
+        }
+
+        .profileArrow {
+            color: #ef9da3;
+            border-color: transparent;
+            background: transparent;
+            transform: translate(2px, -2px);
+        }
+    }
+
+    &:focus-visible {
+        outline: 3px solid rgba(124, 32, 39, .3);
+        outline-offset: 3px;
+    }
+}
+
+.playersPage .playerCards .skeleton {
+    min-height: 0;
+    margin: 0;
+
+    .playerInfo {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+}
+
+body.dark .playersPage .rosterPlayerCard {
+    color: #eef0f1;
+    border-color: #44494c;
+    background: #1b1e20;
+    box-shadow: none;
+
+    .playerImageContainer {
+        background: #202325;
+    }
+
+    .playerInfo {
+        background: #191b1c;
+    }
+
+    .playerInfo h2 {
+        color: #f0f2f3;
+        -webkit-text-fill-color: #f0f2f3;
+    }
+
+    .playerInfo .playerPosition {
+        color: #d88a90;
+        -webkit-text-fill-color: #d88a90;
+    }
+
+    .profileArrow {
+        color: #aeb4b7;
+        border-color: transparent;
+    }
+
+    &:hover {
+        color: #eef0f1;
+        border-color: #6b7276;
+        background: #1b1e20;
+        box-shadow: none;
+
+        .profileArrow {
+            color: #ef9da3;
+            border-color: transparent;
+            background: transparent;
+        }
+    }
+}
+
+@media (max-width: 520px) {
+    .playersPage .rosterPlayerCard {
+        aspect-ratio: auto;
+
+        .playerInfo {
+            padding: 16px;
+        }
+
+        .playerInfo h2 {
+            font-size: 20px;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .playersPage .rosterPlayerCard,
+    .playersPage .rosterPlayerCard .playerImage,
+    .playersPage .rosterPlayerCard .profileArrow {
+        transition: none;
+    }
+}

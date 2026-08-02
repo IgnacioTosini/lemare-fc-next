@@ -1,0 +1,156 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Player {
+  id                Int               @id @default(autoincrement())
+  name              String            @unique
+  number            Int?
+  birthDate         DateTime?         @db.Date
+  country           String?
+  height            Float?
+  position          String?
+  description       String?
+  active            Boolean           @default(true)
+  createdAt         DateTime          @default(now()) @map("createdAt")
+  updatedAt         DateTime          @updatedAt
+  images            PlayerImage[]
+  presentationVideo PlayerVideo?
+  socialMedia       SocialMedia[]
+  matchStats        PlayerMatchStat[]
+
+  @@index([position])
+  @@index([active])
+  @@map("players")
+}
+
+model PlayerVideo {
+  id        Int      @id @default(autoincrement())
+  videoUrl  String   @map("video_url")
+  posterUrl String?  @map("poster_url")
+  publicId  String   @unique
+  format    String?
+  width     Int?
+  height    Int?
+  duration  Float?
+  playerId  Int      @unique @map("player_id")
+  player    Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("player_videos")
+}
+
+model PlayerImage {
+  id        Int      @id @default(autoincrement())
+  imageUrl  String   @map("image_url")
+  publicId  String   @unique
+  format    String?
+  width     Int?
+  height    Int?
+  playerId  Int      @map("player_id")
+  player    Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([playerId])
+  @@map("player_images")
+}
+
+model SocialMedia {
+  id                Int             @id @default(autoincrement())
+  typeOfSocialMedia SocialMediaType @map("type_of_social_media")
+  url               String
+  playerId          Int             @map("player_id")
+  player            Player          @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@unique([playerId, typeOfSocialMedia])
+  @@index([typeOfSocialMedia])
+  @@map("social_media")
+}
+
+model Match {
+  id           Int               @id @default(autoincrement())
+  opponentName String            @map("opponent_name")
+  date         DateTime
+  location     MatchLocation
+  status       MatchStatus       @default(SCHEDULED)
+  goalsFor     Int?              @map("goals_for")
+  goalsAgainst Int?              @map("goals_against")
+  notes        String?
+  playerStats  PlayerMatchStat[]
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([date])
+  @@index([status])
+  @@map("matches")
+}
+
+model PlayerMatchStat {
+  id            Int      @id @default(autoincrement())
+  playerId      Int      @map("player_id")
+  matchId       Int      @map("match_id")
+  goals         Int      @default(0)
+  assists       Int      @default(0)
+  yellowCards   Int      @default(0) @map("yellow_cards")
+  redCards      Int      @default(0) @map("red_cards")
+  minutesPlayed Int?     @map("minutes_played")
+  started       Boolean  @default(false)
+  played        Boolean  @default(true)
+  player        Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  match         Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([playerId, matchId])
+  @@index([playerId])
+  @@index([matchId])
+  @@map("player_match_stats")
+}
+
+model AdminLoginThrottle {
+  fingerprint     String    @id
+  attempts        Int       @default(0)
+  windowStartedAt DateTime  @default(now()) @map("window_started_at")
+  lockedUntil     DateTime? @map("locked_until")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  @@index([updatedAt])
+  @@map("admin_login_throttles")
+}
+
+enum SocialMediaType {
+  INSTAGRAM @map("Instagram")
+  FACEBOOK  @map("Facebook")
+  TWITTER   @map("Twitter")
+  YOUTUBE   @map("YouTube")
+  TIKTOK    @map("TikTok")
+  LINKEDIN  @map("LinkedIn")
+
+  @@map("social_media_type")
+}
+
+enum MatchLocation {
+  HOME
+  AWAY
+  NEUTRAL
+
+  @@map("match_location")
+}
+
+enum MatchStatus {
+  SCHEDULED
+  PLAYED
+  CANCELLED
+
+  @@map("match_status")
+}
