@@ -6,6 +6,7 @@ import {
   buildPlayerVideoFromUpload,
   deletePlayerImages,
   deletePlayerVideo,
+  getPlayerVideoDeliveryUrls,
   MAX_PLAYER_IMAGE_SIZE,
   MAX_PLAYER_IMAGES,
   MAX_PLAYER_VIDEO_SIZE,
@@ -96,6 +97,15 @@ function aggregateStats(record: PlayerRecord): PlayerStats {
 }
 
 function serializePlayer(record: PlayerListRecord, stats: PlayerStats): Player {
+  const videoDelivery = record.presentationVideo
+    ? getPlayerVideoDeliveryUrls(
+        record.presentationVideo.publicId,
+        record.presentationVideo.duration,
+        record.presentationVideo.width,
+        record.presentationVideo.height,
+      )
+    : null;
+
   return {
     id: record.id,
     name: record.name,
@@ -119,8 +129,8 @@ function serializePlayer(record: PlayerListRecord, stats: PlayerStats): Player {
     })),
     presentationVideo: record.presentationVideo ? {
       id: record.presentationVideo.id,
-      videoUrl: record.presentationVideo.videoUrl,
-      posterUrl: record.presentationVideo.posterUrl,
+      videoUrl: videoDelivery?.videoUrl ?? record.presentationVideo.videoUrl,
+      posterUrl: videoDelivery?.posterUrl ?? record.presentationVideo.posterUrl,
       publicId: record.presentationVideo.publicId,
       format: record.presentationVideo.format ?? undefined,
       width: record.presentationVideo.width ?? undefined,

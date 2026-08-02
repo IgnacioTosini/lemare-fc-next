@@ -326,9 +326,8 @@ body.dark .playerCard.rainbow-shadow:hover {
 
         .playerPresentationVideo,
         .playerPresentationPoster {
-            // Cloudinary entrega 2:3 y el marco del plantel usa 4:5.
-            transform: scale(1.2);
-            transform-origin: center;
+            object-position: center 70%;
+            transform: none;
         }
 
         .playerNumberContainer {

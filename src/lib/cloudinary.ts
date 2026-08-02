@@ -107,49 +107,75 @@ export async function deletePlayerImages(publicIds: string[]): Promise<void> {
 }
 
 export function buildPlayerVideoFromUpload(asset: DirectPlayerMediaUpload): UploadedPlayerVideo {
-  assertPlayerPublicId(asset.publicId, "video");
-  configureCloudinary();
-  const endOffset = Math.max((asset.duration ?? 0) - 0.05, 0);
-  const videoUrl = cloudinary.url(asset.publicId, {
-    secure: true,
-    resource_type: "video",
-    format: "mp4",
-    transformation: [
-      { gravity: "auto" },
-      {
-        width: 1080,
-        height: 1920,
-        crop: "fill",
-        quality: "auto:best",
-        video_codec: "h264",
-      },
-    ],
-  });
-  const posterUrl = cloudinary.url(asset.publicId, {
-    secure: true,
-    resource_type: "video",
-    format: "jpg",
-    transformation: [
-      { gravity: "auto" },
-      {
-        start_offset: endOffset,
-        width: 1080,
-        height: 1920,
-        crop: "fill",
-        quality: "auto:best",
-      },
-    ],
-  });
+  const delivery = getPlayerVideoDeliveryUrls(
+    asset.publicId,
+    asset.duration,
+    asset.width,
+    asset.height,
+  );
 
   return {
-    videoUrl,
-    posterUrl,
+    ...delivery,
     publicId: asset.publicId,
     format: asset.format,
     width: asset.width,
     height: asset.height,
     duration: asset.duration,
   };
+}
+
+export function getPlayerVideoDeliveryUrls(
+  publicId: string,
+  duration?: number | null,
+  sourceWidth?: number | null,
+  sourceHeight?: number | null,
+) {
+  assertPlayerPublicId(publicId, "video");
+  configureCloudinary();
+  const endOffset = Math.max((duration ?? 0) - 0.05, 0);
+  const needsPortraitZoom = Boolean(sourceWidth && sourceHeight && sourceWidth > sourceHeight);
+  const portraitSourceCrop = needsPortraitZoom && sourceHeight
+    ? [{
+        crop: "crop",
+        gravity: "center",
+        width: Math.round(sourceHeight * 9 / 16),
+        height: sourceHeight,
+      }]
+    : [];
+  const videoUrl = cloudinary.url(publicId, {
+    secure: true,
+    resource_type: "video",
+    format: "mp4",
+    transformation: [
+      ...portraitSourceCrop,
+      { gravity: "auto" },
+      {
+        width: 1080,
+        height: 1350,
+        crop: "fill",
+        quality: "auto:best",
+        video_codec: "h264",
+      },
+    ],
+  });
+  const posterUrl = cloudinary.url(publicId, {
+    secure: true,
+    resource_type: "video",
+    format: "jpg",
+    transformation: [
+      ...portraitSourceCrop,
+      { gravity: "auto" },
+      {
+        start_offset: endOffset,
+        width: 1080,
+        height: 1350,
+        crop: "fill",
+        quality: "auto:best",
+      },
+    ],
+  });
+
+  return { videoUrl, posterUrl };
 }
 
 export async function deletePlayerVideo(publicId: string | null | undefined): Promise<void> {

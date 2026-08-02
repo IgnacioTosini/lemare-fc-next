@@ -8,6 +8,7 @@ const playerMocks = vi.hoisted(() => ({
   create: vi.fn(),
   buildImage: vi.fn(),
   buildVideo: vi.fn(),
+  getVideoDelivery: vi.fn(),
   deleteImages: vi.fn(),
   deleteVideo: vi.fn(),
 }));
@@ -20,6 +21,7 @@ vi.mock("@/lib/cloudinary", () => ({
   MAX_PLAYER_VIDEO_SIZE: 15 * 1024 * 1024,
   buildPlayerImageFromUpload: playerMocks.buildImage,
   buildPlayerVideoFromUpload: playerMocks.buildVideo,
+  getPlayerVideoDeliveryUrls: playerMocks.getVideoDelivery,
   deletePlayerImages: playerMocks.deleteImages,
   deletePlayerVideo: playerMocks.deleteVideo,
 }));
@@ -75,6 +77,7 @@ describe("acciones de jugadores", () => {
     playerMocks.findFirst.mockResolvedValue(null);
     playerMocks.buildImage.mockImplementation((upload) => upload);
     playerMocks.buildVideo.mockImplementation((upload) => upload);
+    playerMocks.getVideoDelivery.mockReturnValue({ videoUrl: "video.mp4", posterUrl: "poster.jpg" });
     playerMocks.deleteImages.mockResolvedValue(undefined);
     playerMocks.deleteVideo.mockResolvedValue(undefined);
   });
