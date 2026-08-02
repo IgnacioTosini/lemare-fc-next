@@ -6,9 +6,12 @@ import { createPlayerFormValidator, PlayerFormValues } from "../../schemas/playe
 import { PlayerInfoForm } from "../PlayerInfoForm/PlayerInfoForm";
 import { SocialMediaForm } from "../SocialMediaForm/SocialMediaForm";
 import { createPlayerAction, updatePlayerAction } from "../../actions/playerActions";
+import { discardPlayerMediaUploadsAction } from "../../actions/playerMediaActions";
 import { Position } from "../../types/positions";
 import { Player, PlayerImage, PlayerInput } from "../../types";
 import { publishSiteDataChange } from "../../lib/siteDataSync";
+import { uploadPlayerMediaFile } from "../../lib/cloudinaryBrowserUpload";
+import type { DirectPlayerMediaUpload } from "../../types/playerMediaUpload";
 import { FiSave, FiUserPlus, FiX } from "react-icons/fi";
 import "./_modalForm.scss";
 
@@ -61,6 +64,9 @@ export const ModalForm = ({ player, onClose }: ModalFormProps) => {
         { resetForm }: { resetForm: () => void }
     ) => {
         setIsLoading(true);
+        const stagedImages: DirectPlayerMediaUpload[] = [];
+        let stagedVideo: DirectPlayerMediaUpload | null = null;
+        let saveStarted = false;
         try {
             const payload: PlayerInput = {
                 name: values.name,
@@ -79,15 +85,19 @@ export const ModalForm = ({ player, onClose }: ModalFormProps) => {
 
             const formData = new FormData();
             formData.set('player', JSON.stringify(payload));
-            (values.images ?? [])
-                .filter((image): image is File => image instanceof File)
-                .forEach((image) => formData.append('images', image));
+            const imageFiles = (values.images ?? []).filter((image): image is File => image instanceof File);
+            for (const image of imageFiles) {
+                stagedImages.push(await uploadPlayerMediaFile(image, 'image'));
+            }
+            formData.set('uploadedImages', JSON.stringify(stagedImages));
             formData.set('imagesToRemove', JSON.stringify(removedImages.map((image) => image.id)));
             if (values.presentationVideo instanceof File) {
-                formData.set('presentationVideo', values.presentationVideo);
+                stagedVideo = await uploadPlayerMediaFile(values.presentationVideo, 'video');
+                formData.set('uploadedVideo', JSON.stringify(stagedVideo));
             }
             formData.set('removePresentationVideo', String(removePresentationVideo));
 
+            saveStarted = true;
             const result = player
                 ? await updatePlayerAction(player.id, formData)
                 : await createPlayerAction(formData);
@@ -105,6 +115,9 @@ export const ModalForm = ({ player, onClose }: ModalFormProps) => {
             publishSiteDataChange('players');
         } catch (err) {
             console.error(err);
+            if (!saveStarted) {
+                await discardPlayerMediaUploadsAction({ images: stagedImages, video: stagedVideo });
+            }
             toast.error("Ocurrió un error al guardar los datos.");
         } finally {
             setIsLoading(false);

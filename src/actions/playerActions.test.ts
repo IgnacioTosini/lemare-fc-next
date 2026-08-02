@@ -6,8 +6,8 @@ const playerMocks = vi.hoisted(() => ({
   revalidatePath: vi.fn(),
   findFirst: vi.fn(),
   create: vi.fn(),
-  uploadImages: vi.fn(),
-  uploadVideo: vi.fn(),
+  buildImage: vi.fn(),
+  buildVideo: vi.fn(),
   deleteImages: vi.fn(),
   deleteVideo: vi.fn(),
 }));
@@ -15,9 +15,11 @@ const playerMocks = vi.hoisted(() => ({
 vi.mock("@/lib/adminAuth", () => ({ requireAdminSession: playerMocks.requireAdmin }));
 vi.mock("next/cache", () => ({ revalidatePath: playerMocks.revalidatePath }));
 vi.mock("@/lib/cloudinary", () => ({
+  MAX_PLAYER_IMAGE_SIZE: 5 * 1024 * 1024,
   MAX_PLAYER_IMAGES: 5,
-  uploadPlayerImages: playerMocks.uploadImages,
-  uploadPlayerVideo: playerMocks.uploadVideo,
+  MAX_PLAYER_VIDEO_SIZE: 15 * 1024 * 1024,
+  buildPlayerImageFromUpload: playerMocks.buildImage,
+  buildPlayerVideoFromUpload: playerMocks.buildVideo,
   deletePlayerImages: playerMocks.deleteImages,
   deletePlayerVideo: playerMocks.deleteVideo,
 }));
@@ -71,8 +73,8 @@ describe("acciones de jugadores", () => {
     vi.clearAllMocks();
     playerMocks.requireAdmin.mockResolvedValue(undefined);
     playerMocks.findFirst.mockResolvedValue(null);
-    playerMocks.uploadImages.mockResolvedValue([]);
-    playerMocks.uploadVideo.mockResolvedValue(null);
+    playerMocks.buildImage.mockImplementation((upload) => upload);
+    playerMocks.buildVideo.mockImplementation((upload) => upload);
     playerMocks.deleteImages.mockResolvedValue(undefined);
     playerMocks.deleteVideo.mockResolvedValue(undefined);
   });
@@ -83,7 +85,7 @@ describe("acciones de jugadores", () => {
 
     expect(await createPlayerAction(data)).toMatchObject({ success: false, error: "Revisa los datos del jugador." });
     expect(playerMocks.findFirst).not.toHaveBeenCalled();
-    expect(playerMocks.uploadImages).not.toHaveBeenCalled();
+    expect(playerMocks.buildImage).not.toHaveBeenCalled();
   });
 
   it("rechaza un dorsal duplicado antes de subir archivos", async () => {
@@ -93,7 +95,7 @@ describe("acciones de jugadores", () => {
       success: false,
       fieldErrors: { number: ["El dorsal ya está en uso."] },
     });
-    expect(playerMocks.uploadImages).not.toHaveBeenCalled();
+    expect(playerMocks.buildImage).not.toHaveBeenCalled();
   });
 
   it("crea y serializa un jugador autorizado", async () => {
@@ -112,10 +114,12 @@ describe("acciones de jugadores", () => {
 
   it("elimina de Cloudinary los archivos subidos si falla Prisma", async () => {
     const uploaded = { imageUrl: "https://res.cloudinary.com/test/image.jpg", publicId: "test/image", format: "jpg" };
-    playerMocks.uploadImages.mockResolvedValue([uploaded]);
+    const data = validFormData();
+    data.set("uploadedImages", JSON.stringify([{ publicId: "test/image", format: "jpg", bytes: 1024 }]));
+    playerMocks.buildImage.mockReturnValue(uploaded);
     playerMocks.create.mockRejectedValue(new Error("database unavailable"));
 
-    const result = await createPlayerAction(validFormData());
+    const result = await createPlayerAction(data);
 
     expect(result).toEqual({ success: false, error: "database unavailable" });
     expect(playerMocks.deleteImages).toHaveBeenCalledWith(["test/image"]);

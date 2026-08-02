@@ -2,11 +2,13 @@
 
 import { Prisma, SocialMediaType as PrismaSocialMediaType } from "@prisma/client";
 import {
+  buildPlayerImageFromUpload,
+  buildPlayerVideoFromUpload,
   deletePlayerImages,
   deletePlayerVideo,
+  MAX_PLAYER_IMAGE_SIZE,
   MAX_PLAYER_IMAGES,
-  uploadPlayerImages,
-  uploadPlayerVideo,
+  MAX_PLAYER_VIDEO_SIZE,
   type UploadedPlayerImage,
   type UploadedPlayerVideo,
 } from "@/lib/cloudinary";
@@ -14,6 +16,7 @@ import { requireAdminSession } from "@/lib/adminAuth";
 import { prisma } from "@/lib/prisma";
 import { playerInputSchema } from "@/schemas/actionSchemas";
 import type { ActionResult, Player, PlayerStats } from "@/types";
+import type { DirectPlayerMediaUpload } from "@/types/playerMediaUpload";
 import { Position } from "@/types/positions";
 import { SocialMediaType } from "@/types/socialMedia";
 import { revalidatePath } from "next/cache";
@@ -35,6 +38,15 @@ const playerListInclude = {
 type PlayerRecord = Prisma.PlayerGetPayload<{ include: typeof playerInclude }>;
 type PlayerListRecord = Prisma.PlayerGetPayload<{ include: typeof playerListInclude }>;
 type PlayerInputData = z.infer<typeof playerInputSchema>;
+
+const directUploadSchema = z.object({
+  publicId: z.string().trim().min(1).max(500),
+  format: z.string().trim().min(1).max(20).optional(),
+  width: z.number().int().positive().optional(),
+  height: z.number().int().positive().optional(),
+  duration: z.number().nonnegative().optional(),
+  bytes: z.number().int().nonnegative(),
+});
 
 const socialToPrisma: Record<SocialMediaType, PrismaSocialMediaType> = {
   [SocialMediaType.INSTAGRAM]: PrismaSocialMediaType.INSTAGRAM,
@@ -161,13 +173,33 @@ function socialCreateData(input: PlayerInputData) {
   }));
 }
 
-function getFiles(formData: FormData): File[] {
-  return formData.getAll("images").filter((entry): entry is File => entry instanceof File && entry.size > 0);
+function parseUploadJson(value: FormDataEntryValue | null): unknown {
+  if (typeof value !== "string" || !value) return null;
+  try {
+    return JSON.parse(value);
+  } catch {
+    throw new Error("Los datos de los archivos subidos no son válidos.");
+  }
 }
 
-function getPresentationVideoFile(formData: FormData): File | null {
-  const entry = formData.get("presentationVideo");
-  return entry instanceof File && entry.size > 0 ? entry : null;
+function getUploadedImagePayloads(formData: FormData): DirectPlayerMediaUpload[] {
+  const value = parseUploadJson(formData.get("uploadedImages"));
+  if (value === null) return [];
+  const parsed = z.array(directUploadSchema.extend({
+    bytes: z.number().int().nonnegative().max(MAX_PLAYER_IMAGE_SIZE),
+  })).max(MAX_PLAYER_IMAGES).safeParse(value);
+  if (!parsed.success) throw new Error("Las imágenes subidas no son válidas o superan el límite permitido.");
+  return parsed.data;
+}
+
+function getUploadedVideoPayload(formData: FormData): DirectPlayerMediaUpload | null {
+  const value = parseUploadJson(formData.get("uploadedVideo"));
+  if (value === null) return null;
+  const parsed = directUploadSchema.extend({
+    bytes: z.number().int().nonnegative().max(MAX_PLAYER_VIDEO_SIZE),
+  }).safeParse(value);
+  if (!parsed.success) throw new Error("El video subido no es válido o supera el límite permitido.");
+  return parsed.data;
 }
 
 function parseRemovedImageIds(formData: FormData): number[] {
@@ -234,6 +266,14 @@ function revalidatePlayerRoutes() {
   revalidatePath("/admin");
 }
 
+async function discardUploadedMedia(
+  images: UploadedPlayerImage[],
+  video: UploadedPlayerVideo | null,
+) {
+  await deletePlayerImages(images.map((image) => image.publicId)).catch(() => undefined);
+  await deletePlayerVideo(video?.publicId).catch(() => undefined);
+}
+
 export async function getPlayersAction(): Promise<ActionResult<Player[]>> {
   try {
     const [players, totals, playedCounts] = await Promise.all([
@@ -292,17 +332,26 @@ export async function getPlayerAction(playerId: number): Promise<ActionResult<Pl
 }
 
 export async function createPlayerAction(formData: FormData): Promise<ActionResult<Player>> {
-  let uploadedImages: UploadedPlayerImage[] = [];
+  const uploadedImages: UploadedPlayerImage[] = [];
   let uploadedVideo: UploadedPlayerVideo | null = null;
   try {
     await requireAdminSession();
-    const parsed = parsePlayerFormData(formData);
-    if (!parsed.success) return parsed;
-    const uniqueFields = await validateUniquePlayerFields(parsed.data);
-    if (!uniqueFields.success) return uniqueFields;
+    for (const upload of getUploadedImagePayloads(formData)) {
+      uploadedImages.push(buildPlayerImageFromUpload(upload));
+    }
+    const uploadedVideoPayload = getUploadedVideoPayload(formData);
+    uploadedVideo = uploadedVideoPayload ? buildPlayerVideoFromUpload(uploadedVideoPayload) : null;
 
-    uploadedImages = await uploadPlayerImages(getFiles(formData));
-    uploadedVideo = await uploadPlayerVideo(getPresentationVideoFile(formData));
+    const parsed = parsePlayerFormData(formData);
+    if (!parsed.success) {
+      await discardUploadedMedia(uploadedImages, uploadedVideo);
+      return parsed;
+    }
+    const uniqueFields = await validateUniquePlayerFields(parsed.data);
+    if (!uniqueFields.success) {
+      await discardUploadedMedia(uploadedImages, uploadedVideo);
+      return uniqueFields;
+    }
     const input = parsed.data;
     const player = await prisma.player.create({
       data: {
@@ -324,25 +373,34 @@ export async function createPlayerAction(formData: FormData): Promise<ActionResu
     revalidatePlayerRoutes();
     return { success: true, data: serializeDetailedPlayer(player) };
   } catch (error) {
-    await deletePlayerImages(uploadedImages.map((image) => image.publicId)).catch(() => undefined);
-    await deletePlayerVideo(uploadedVideo?.publicId).catch(() => undefined);
+    await discardUploadedMedia(uploadedImages, uploadedVideo);
     return errorResult(error);
   }
 }
 
 export async function updatePlayerAction(playerId: number, formData: FormData): Promise<ActionResult<Player>> {
-  let uploadedImages: UploadedPlayerImage[] = [];
+  const uploadedImages: UploadedPlayerImage[] = [];
   let uploadedVideo: UploadedPlayerVideo | null = null;
   try {
     await requireAdminSession();
+    for (const upload of getUploadedImagePayloads(formData)) {
+      uploadedImages.push(buildPlayerImageFromUpload(upload));
+    }
+    const uploadedVideoPayload = getUploadedVideoPayload(formData);
+    uploadedVideo = uploadedVideoPayload ? buildPlayerVideoFromUpload(uploadedVideoPayload) : null;
+
     const parsed = parsePlayerFormData(formData);
-    if (!parsed.success) return parsed;
+    if (!parsed.success) {
+      await discardUploadedMedia(uploadedImages, uploadedVideo);
+      return parsed;
+    }
     const uniqueFields = await validateUniquePlayerFields(parsed.data, playerId);
-    if (!uniqueFields.success) return uniqueFields;
+    if (!uniqueFields.success) {
+      await discardUploadedMedia(uploadedImages, uploadedVideo);
+      return uniqueFields;
+    }
 
     const imagesToRemove = parseRemovedImageIds(formData);
-    const newFiles = getFiles(formData);
-    const newVideoFile = getPresentationVideoFile(formData);
     const removePresentationVideo = formData.get("removePresentationVideo") === "true";
     const removedImages = imagesToRemove.length > 0
       ? await prisma.playerImage.findMany({
@@ -352,15 +410,14 @@ export async function updatePlayerAction(playerId: number, formData: FormData): 
       : [];
 
     const existingImageCount = await prisma.playerImage.count({ where: { playerId } });
-    if (existingImageCount - removedImages.length + newFiles.length > MAX_PLAYER_IMAGES) {
+    if (existingImageCount - removedImages.length + uploadedImages.length > MAX_PLAYER_IMAGES) {
+      await discardUploadedMedia(uploadedImages, uploadedVideo);
       return { success: false, error: `Solo se permiten ${MAX_PLAYER_IMAGES} imágenes por jugador.` };
     }
 
-    uploadedImages = await uploadPlayerImages(newFiles);
-    const previousVideo = newVideoFile || removePresentationVideo
+    const previousVideo = uploadedVideo || removePresentationVideo
       ? await prisma.playerVideo.findUnique({ where: { playerId }, select: { publicId: true } })
       : null;
-    uploadedVideo = await uploadPlayerVideo(newVideoFile);
     const input = parsed.data;
     const player = await prisma.player.update({
       where: { id: playerId },
@@ -402,8 +459,7 @@ export async function updatePlayerAction(playerId: number, formData: FormData): 
     revalidatePlayerRoutes();
     return { success: true, data: serializeDetailedPlayer(player) };
   } catch (error) {
-    await deletePlayerImages(uploadedImages.map((image) => image.publicId)).catch(() => undefined);
-    await deletePlayerVideo(uploadedVideo?.publicId).catch(() => undefined);
+    await discardUploadedMedia(uploadedImages, uploadedVideo);
     return errorResult(error);
   }
 }
