@@ -10,7 +10,8 @@ export async function GET() {
       { status: "ok", timestamp: new Date().toISOString() },
       { headers: { "Cache-Control": "no-store" } },
     );
-  } catch {
+  } catch (error) {
+    console.error("[health] La verificación de la base de datos falló.", error);
     return NextResponse.json(
       { status: "unavailable", timestamp: new Date().toISOString() },
       { status: 503, headers: { "Cache-Control": "no-store" } },

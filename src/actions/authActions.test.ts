@@ -56,6 +56,19 @@ describe("acciones de autenticación", () => {
     expect(authMocks.clear).toHaveBeenCalledWith("fingerprint");
   });
 
+  it("devuelve un error controlado cuando la base no está disponible", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    authMocks.getLimit.mockRejectedValue(new Error("database unavailable"));
+
+    expect(await loginAdminAction(new FormData())).toEqual({
+      success: false,
+      error: "No se pudo conectar con el servicio de administración. Intenta nuevamente más tarde.",
+    });
+    expect(consoleError).toHaveBeenCalledOnce();
+
+    consoleError.mockRestore();
+  });
+
   it("destruye la sesión al cerrar sesión", async () => {
     expect(await logoutAdminAction()).toEqual({ success: true, data: true });
     expect(authMocks.destroy).toHaveBeenCalledOnce();
