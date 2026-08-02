@@ -1,5 +1,5 @@
-const MAX_IMAGE_DIMENSION = 1600;
-const WEBP_QUALITY = 0.82;
+const MAX_IMAGE_DIMENSION = 2400;
+const WEBP_QUALITY = 0.9;
 const MIN_SIZE_TO_OPTIMIZE = 350 * 1024;
 
 function optimizedFileName(name: string) {

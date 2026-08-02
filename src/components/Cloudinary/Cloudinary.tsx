@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { useCloudinaryWebp } from '../../hooks/useCloudinaryWebp';
 import { PlayerImage } from '../../types';
 import { toast } from 'react-toastify';
 import { FiCheckCircle, FiFileText, FiTrash2, FiUploadCloud } from 'react-icons/fi';
@@ -27,7 +26,6 @@ export const Cloudinary = ({ onUpload, preImage, pendingFile }: CloudinaryProps)
         setPreviewUrl(preImage ? preImage.url : null);
     }, [preImage]);
 
-    const getWebpUrl = useCloudinaryWebp();
 
     const validateFile = (file: File): boolean => {
         // Validar que sea una imagen
@@ -167,7 +165,7 @@ export const Cloudinary = ({ onUpload, preImage, pendingFile }: CloudinaryProps)
             {previewUrl && (
                 <div className="image-preview-container">
                     <Image
-                        src={image ? getWebpUrl(image) : previewUrl}
+                        src={image ? image.url : previewUrl}
                         className='preview'
                         alt="imagen seleccionada"
                         width={400}

@@ -9,7 +9,6 @@ import { MorePlayerInfo } from '../MorePlayerInfo/MorePlayerInfo';
 import { CustomListSocialMedia } from '../CustomListSocialMedia/CustomListSocialMedia';
 import { NavLinks } from '../../types/navLinks';
 import { Position } from '../../types/positions';
-import { useCloudinaryWebp } from '../../hooks/useCloudinaryWebp';
 import { FiArrowUpRight, FiPlay } from 'react-icons/fi';
 import './_playerCard.scss';
 
@@ -21,7 +20,6 @@ type PlayerCardProps = {
 
 export const PlayerCard = memo(({ player, mediaOnly = false, priority = false }: PlayerCardProps) => {
     const pathname = usePathname();
-    const getWebpUrl = useCloudinaryWebp();
     const showMorePlayerInfo = pathname.includes(`/${NavLinks.PLANTEL.toLocaleLowerCase()}/${player.id}`);
 
     const [mainImage, setmainImage] = useState(player.images[0]);
@@ -59,7 +57,7 @@ export const PlayerCard = memo(({ player, mediaOnly = false, priority = false }:
         setmainImage(player.images[index]);
     }
 
-    const baseImageUrl = mainImage ? getWebpUrl(mainImage) || mainImage.url : '/siluetaJugador.jpg';
+    const baseImageUrl = mainImage?.url || '/siluetaJugador.jpg';
     const finalPosterUrl = player.presentationVideo?.posterUrl;
     const showVideo = Boolean(player.presentationVideo && videoStarted && (!videoFinished || !finalPosterUrl));
     const showFinalPoster = Boolean(videoFinished && finalPosterUrl);
@@ -87,6 +85,7 @@ export const PlayerCard = memo(({ player, mediaOnly = false, priority = false }:
                             className={`playerImage${showFinalPoster ? ' playerPresentationPoster' : ''}`}
                             width={480}
                             height={600}
+                            quality={84}
                             priority={priority}
                             fetchPriority={priority ? "high" : "auto"}
                             sizes="(max-width: 520px) calc(100vw - 32px), (max-width: 1000px) 33vw, 280px"
@@ -117,7 +116,7 @@ export const PlayerCard = memo(({ player, mediaOnly = false, priority = false }:
                                 aria-pressed={mainImage?.id === image.id}
                                 onClick={() => handleChangeMainImage(index)}
                             >
-                                <Image src={image.url} alt="" width={80} height={80} sizes="80px" />
+                                <Image src={image.url} alt="" width={80} height={80} sizes="80px" quality={84} />
                             </button>
                         </li>
                     ))}

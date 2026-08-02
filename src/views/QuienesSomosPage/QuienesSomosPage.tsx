@@ -111,7 +111,7 @@ export const QuienesSomosPage = ({ staff }: QuienesSomosPageProps) => {
               return (
                 <Link href={`/plantel/${member.id}`} key={member.id} className="staffCard" aria-label={`Ver perfil de ${member.name}`}>
                   <div className="staffCardImage">
-                    <Image src={image} alt={member.name} fill sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 30vw" />
+                    <Image src={image} alt={member.name} fill quality={84} sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 30vw" />
                   </div>
                   <div className="staffCardInfo">
                     <div><span>{member.position}</span><h3>{member.name}</h3></div>

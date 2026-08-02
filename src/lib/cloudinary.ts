@@ -28,7 +28,7 @@ export const MAX_PLAYER_VIDEO_SIZE = 15 * 1024 * 1024;
 export const MAX_PLAYER_IMAGES = 5;
 const PLAYER_IMAGE_FOLDER = process.env.CLOUDINARY_IMAGE_FOLDER || "lemare-fc/players";
 const PLAYER_VIDEO_FOLDER = process.env.CLOUDINARY_VIDEO_FOLDER || "lemare-fc/players/videos";
-const PLAYER_VIDEO_UPLOAD_TRANSFORMATION = "ac_none,c_limit,h_1080,q_auto,vc_h264,w_720";
+const PLAYER_VIDEO_UPLOAD_TRANSFORMATION = "ac_none,c_limit,h_1920,q_auto:best,vc_h264,w_1080";
 
 function configureCloudinary() {
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
@@ -117,10 +117,10 @@ export function buildPlayerVideoFromUpload(asset: DirectPlayerMediaUpload): Uplo
     transformation: [
       { gravity: "auto" },
       {
-        width: 720,
-        height: 1080,
+        width: 1080,
+        height: 1920,
         crop: "fill",
-        quality: "auto",
+        quality: "auto:best",
         video_codec: "h264",
       },
     ],
@@ -133,10 +133,10 @@ export function buildPlayerVideoFromUpload(asset: DirectPlayerMediaUpload): Uplo
       { gravity: "auto" },
       {
         start_offset: endOffset,
-        width: 720,
-        height: 1080,
+        width: 1080,
+        height: 1920,
         crop: "fill",
-        quality: "auto",
+        quality: "auto:best",
       },
     ],
   });
