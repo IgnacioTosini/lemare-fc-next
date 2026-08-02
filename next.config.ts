@@ -3,9 +3,6 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
   output: "standalone",
-  outputFileTracingIncludes: {
-    "/*": ["./src/generated/prisma/libquery_engine-rhel-openssl-3.0.x.so.node"],
-  },
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],

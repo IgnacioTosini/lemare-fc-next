@@ -1,6 +1,6 @@
 "use server";
 
-import { Prisma, SocialMediaType as PrismaSocialMediaType } from "@/generated/prisma/client";
+import { Prisma, SocialMediaType as PrismaSocialMediaType } from "@prisma/client";
 import {
   deletePlayerImages,
   deletePlayerVideo,
