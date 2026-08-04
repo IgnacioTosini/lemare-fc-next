@@ -130,8 +130,19 @@ body.light .playerCard {
             border-radius: 50%;
             color: #fff;
             background: rgba(28, 30, 32, .72);
-            pointer-events: none;
-            z-index: 2;
+            padding: 0;
+            cursor: pointer;
+            pointer-events: auto;
+            z-index: 6;
+            transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
+
+            &:hover,
+            &:focus-visible {
+                border-color: #fff;
+                background: rgba(124, 32, 39, .92);
+                transform: scale(1.06);
+                outline: none;
+            }
 
             svg { width: 14px; height: 14px; margin-left: 2px; }
         }
@@ -285,10 +296,6 @@ body.dark .playerCard.rainbow-shadow:hover {
             bottom: 3px;
         }
     }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .playerCard .presentationBadge { display: none; }
 }
 
 .playersPage .rosterPlayerCard {
@@ -473,6 +480,18 @@ body.dark .playerCard.rainbow-shadow:hover {
     &:focus-visible {
         outline: 3px solid rgba(124, 32, 39, .3);
         outline-offset: 3px;
+    }
+
+    .playerCardProfileLink {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        border-radius: inherit;
+
+        &:focus-visible {
+            outline: 3px solid rgba(124, 32, 39, .3);
+            outline-offset: -3px;
+        }
     }
 }
 

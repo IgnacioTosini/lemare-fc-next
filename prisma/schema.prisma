@@ -24,10 +24,32 @@ model Player {
   presentationVideo PlayerVideo?
   socialMedia       SocialMedia[]
   matchStats        PlayerMatchStat[]
+  albumStickers     AlbumSticker[]
 
   @@index([position])
   @@index([active])
   @@map("players")
+}
+
+model AlbumSticker {
+  id        Int      @id @default(autoincrement())
+  title     String?
+  edition   String   @default("Temporada 2026")
+  imageUrl  String   @map("image_url")
+  publicId  String   @unique
+  format    String?
+  width     Int?
+  height    Int?
+  active    Boolean  @default(true)
+  sortOrder Int      @default(0) @map("sort_order")
+  playerId  Int      @map("player_id")
+  player    Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([playerId])
+  @@index([active, sortOrder])
+  @@map("album_stickers")
 }
 
 model PlayerVideo {

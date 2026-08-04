@@ -1,0 +1,297 @@
+.adminAlbumPanel {
+  .albumAdminToolbar {
+    flex-wrap: wrap;
+  }
+
+  .albumAdminResult {
+    color: var(--admin-muted);
+    font-size: 12px;
+    white-space: nowrap;
+
+    strong {
+      color: var(--admin-accent);
+      font-size: 15px;
+    }
+  }
+}
+
+.albumAdminTable {
+  min-width: 980px;
+
+  th:first-child,
+  td:first-child {
+    width: 86px;
+  }
+
+  th:last-child,
+  td:last-child {
+    width: 104px;
+    text-align: right;
+  }
+}
+
+.albumAdminThumb {
+  position: relative;
+  width: 48px;
+  height: 62px;
+  overflow: hidden;
+  border: 1px solid #d6dadc;
+  border-radius: 4px;
+  background: #eef0f1;
+
+  img {
+    object-fit: contain;
+  }
+}
+
+.albumFilterHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--admin-muted);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+
+  svg {
+    color: var(--admin-accent);
+  }
+}
+
+.albumStickerModal {
+  width: min(820px, 100%);
+}
+
+.albumStickerFormBody {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  min-height: 430px;
+}
+
+.albumStickerUploadSection {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 22px;
+  border-right: 1px solid var(--admin-line);
+  background: #f4f6f7;
+}
+
+.albumStickerPreview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border: 1px solid #cbd1d5;
+  border-radius: 6px;
+  background: #e7eaec;
+
+  img {
+    object-fit: contain;
+  }
+
+  > div {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 8px;
+    height: 100%;
+    color: #858d92;
+
+    svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    span {
+      font-size: 12px;
+      font-weight: 700;
+    }
+  }
+}
+
+.albumStickerDropzone {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 14px 10px;
+  border: 1px dashed #aeb5ba;
+  border-radius: 6px;
+  color: #4b5358;
+  background: #fff;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .2s ease, background-color .2s ease;
+
+  &:hover,
+  &.dragOver {
+    border-color: var(--admin-accent);
+    background: #faf2f2;
+  }
+
+  > svg {
+    width: 23px;
+    height: 23px;
+    color: var(--admin-accent);
+  }
+
+  span {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  small {
+    color: #798086;
+    font-size: 10px;
+  }
+
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+}
+
+.albumStickerFields {
+  min-width: 0;
+  padding-top: 22px;
+
+  .adminFormGrid {
+    padding-top: 18px;
+  }
+}
+
+.albumStickerSectionTitle {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-inline: 22px;
+
+  > svg {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    color: var(--admin-accent);
+  }
+
+  h3 {
+    font-size: 15px;
+  }
+
+  p {
+    margin-top: 3px;
+    color: var(--admin-muted);
+    font-size: 11px;
+  }
+}
+
+.albumStickerVisibility {
+  grid-template-columns: auto minmax(0, 1fr) !important;
+  align-items: start;
+  padding: 13px;
+  border: 1px solid #dce0e2;
+  border-radius: 5px;
+  background: #f8f9f9;
+
+  input {
+    width: 17px;
+    min-height: 17px !important;
+    margin-top: 1px;
+    accent-color: var(--admin-accent);
+  }
+
+  span {
+    display: grid;
+    gap: 3px;
+  }
+
+  strong {
+    color: var(--admin-ink);
+    font-size: 12px;
+  }
+
+  small {
+    color: var(--admin-muted);
+    font-size: 10px;
+    font-weight: 500;
+  }
+}
+
+body.dark .adminDashboard {
+  .albumStickerUploadSection {
+    border-color: var(--admin-line);
+    background: #25292c;
+  }
+
+  .albumStickerPreview,
+  .albumAdminThumb {
+    border-color: #50565a;
+    background: #202426;
+  }
+
+  .albumStickerDropzone,
+  .albumStickerVisibility {
+    color: #e5e7e8;
+    border-color: #555b60;
+    background: #34393d;
+
+    &:hover,
+    &.dragOver {
+      border-color: #bd656c;
+      background: #3d3032;
+    }
+  }
+
+  .albumStickerVisibility strong {
+    color: #f1f2f3;
+  }
+}
+
+@media (max-width: 700px) {
+  .albumStickerFormBody {
+    grid-template-columns: 1fr;
+  }
+
+  .albumStickerUploadSection {
+    grid-template-columns: minmax(120px, 180px) minmax(0, 1fr);
+    align-items: center;
+    border-right: 0;
+    border-bottom: 1px solid var(--admin-line);
+  }
+
+  .albumStickerFields {
+    padding-bottom: 8px;
+  }
+}
+
+@media (max-width: 460px) {
+  .albumAdminToolbar {
+    display: grid !important;
+    grid-template-columns: 1fr auto;
+
+    .adminSearch,
+    .adminPrimaryButton {
+      grid-column: 1 / -1;
+    }
+
+    .albumAdminResult {
+      grid-column: 2;
+      grid-row: 2;
+      align-self: center;
+    }
+  }
+
+  .albumStickerUploadSection {
+    grid-template-columns: 1fr;
+  }
+
+  .albumStickerPreview {
+    width: min(210px, 100%);
+    margin-inline: auto;
+  }
+}

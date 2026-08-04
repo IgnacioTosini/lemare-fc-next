@@ -76,6 +76,33 @@ export type Player = {
     active: boolean;
 };
 
+export type AlbumStickerPlayer = Pick<Player, 'id' | 'name' | 'number' | 'position' | 'active'>;
+
+export type AlbumSticker = {
+    id: number;
+    title: string | null;
+    edition: string;
+    imageUrl: string;
+    publicId: string;
+    format?: string;
+    width?: number;
+    height?: number;
+    active: boolean;
+    sortOrder: number;
+    playerId: number;
+    player: AlbumStickerPlayer;
+    createdAt: string;
+    updatedAt: string;
+};
+
+export type AlbumStickerInput = {
+    playerId: number;
+    title?: string | null;
+    edition: string;
+    active: boolean;
+    sortOrder: number;
+};
+
 export type PlayerInput = {
     name: string;
     number: number;

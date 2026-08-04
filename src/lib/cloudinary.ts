@@ -28,6 +28,7 @@ export const MAX_PLAYER_VIDEO_SIZE = 15 * 1024 * 1024;
 export const MAX_PLAYER_IMAGES = 5;
 const PLAYER_IMAGE_FOLDER = process.env.CLOUDINARY_IMAGE_FOLDER || "lemare-fc/players";
 const PLAYER_VIDEO_FOLDER = process.env.CLOUDINARY_VIDEO_FOLDER || "lemare-fc/players/videos";
+const ALBUM_STICKER_FOLDER = process.env.CLOUDINARY_ALBUM_FOLDER || "lemare-fc/album";
 const PLAYER_VIDEO_UPLOAD_TRANSFORMATION = "ac_none,c_limit,h_1920,q_auto:best,vc_h264,w_1080";
 
 function configureCloudinary() {
@@ -81,6 +82,54 @@ export function createPlayerUploadSignature(
     transformation: videoOptions.transformation,
     targetFormat: videoOptions.format,
   };
+}
+
+export function createAlbumStickerUploadSignature(): PlayerMediaUploadSignature {
+  const { cloudName, apiKey, apiSecret } = configureCloudinary();
+  const timestamp = Math.floor(Date.now() / 1000);
+  const signature = cloudinary.utils.api_sign_request({
+    asset_folder: ALBUM_STICKER_FOLDER,
+    public_id_prefix: ALBUM_STICKER_FOLDER,
+    timestamp,
+  }, apiSecret);
+
+  return {
+    cloudName,
+    apiKey,
+    timestamp,
+    signature,
+    assetFolder: ALBUM_STICKER_FOLDER,
+    publicIdPrefix: ALBUM_STICKER_FOLDER,
+  };
+}
+
+function assertAlbumStickerPublicId(publicId: string) {
+  if (!publicId.startsWith(`${ALBUM_STICKER_FOLDER}/`)) {
+    throw new Error("La imagen subida no pertenece a la carpeta del álbum.");
+  }
+}
+
+export function buildAlbumStickerImageFromUpload(asset: DirectPlayerMediaUpload): UploadedPlayerImage {
+  assertAlbumStickerPublicId(asset.publicId);
+  configureCloudinary();
+  return {
+    imageUrl: cloudinary.url(asset.publicId, {
+      secure: true,
+      resource_type: "image",
+      format: asset.format,
+    }),
+    publicId: asset.publicId,
+    format: asset.format,
+    width: asset.width,
+    height: asset.height,
+  };
+}
+
+export async function deleteAlbumStickerImage(publicId: string | null | undefined): Promise<void> {
+  if (!publicId) return;
+  assertAlbumStickerPublicId(publicId);
+  configureCloudinary();
+  await cloudinary.uploader.destroy(publicId);
 }
 
 export function buildPlayerImageFromUpload(asset: DirectPlayerMediaUpload): UploadedPlayerImage {

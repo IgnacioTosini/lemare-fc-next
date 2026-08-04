@@ -10,6 +10,7 @@ const publicRoutes = [
   { path: "/plantel", priority: 0.9, changeFrequency: "weekly" as const },
   { path: "/quienes-somos", priority: 0.7, changeFrequency: "monthly" as const },
   { path: "/multimedia", priority: 0.8, changeFrequency: "daily" as const },
+  { path: "/album", priority: 0.8, changeFrequency: "weekly" as const },
   { path: "/patrocinadores", priority: 0.6, changeFrequency: "monthly" as const },
 ];
 

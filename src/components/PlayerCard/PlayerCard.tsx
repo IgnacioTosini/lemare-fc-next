@@ -24,6 +24,7 @@ export const PlayerCard = memo(({ player, mediaOnly = false, priority = false }:
     const [mainImage, setmainImage] = useState(player.images[0]);
     const [videoStarted, setVideoStarted] = useState(false);
     const [videoFinished, setVideoFinished] = useState(false);
+    const [hasPlayedPresentation, setHasPlayedPresentation] = useState(false);
     const videoRef = useRef<HTMLVideoElement>(null);
 
     useEffect(() => {
@@ -43,9 +44,12 @@ export const PlayerCard = memo(({ player, mediaOnly = false, priority = false }:
         return () => window.clearTimeout(resetTimer);
     }, [videoFinished]);
 
-    const startPresentation = () => {
-        if (!player.presentationVideo || videoFinished) return;
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const startPresentation = (manual = false) => {
+        if (!player.presentationVideo || videoStarted || videoFinished) return;
+        if (!manual && hasPlayedPresentation) return;
+        if (!manual && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        setHasPlayedPresentation(true);
         setVideoStarted(true);
     };
 
@@ -69,7 +73,6 @@ export const PlayerCard = memo(({ player, mediaOnly = false, priority = false }:
             <div
                 className="playerImageContainer"
                 style={{ aspectRatio: mediaAspectRatio }}
-                onMouseEnter={startPresentation}
             >
                 {showVideo && player.presentationVideo ? (
                     <video
@@ -102,7 +105,19 @@ export const PlayerCard = memo(({ player, mediaOnly = false, priority = false }:
                 )}
 
                 {player.presentationVideo && !videoStarted && (
-                    <span className="presentationBadge" title="Video de presentación"><FiPlay /></span>
+                    <button
+                        type="button"
+                        className="presentationBadge"
+                        title={hasPlayedPresentation ? 'Volver a reproducir' : 'Reproducir presentación'}
+                        aria-label={`${hasPlayedPresentation ? 'Volver a reproducir' : 'Reproducir presentación'} de ${player.name}`}
+                        onClick={(event) => {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            startPresentation(true);
+                        }}
+                    >
+                        <FiPlay />
+                    </button>
                 )}
             </div>
             {showMorePlayerInfo && (
@@ -145,16 +160,26 @@ export const PlayerCard = memo(({ player, mediaOnly = false, priority = false }:
 
     return (
         showMorePlayerInfo ? (
-            <div className={`playerCard expanded individualCard ${mediaOnly ? 'mediaOnly' : 'rainbow-shadow'} ${player.presentationVideo ? 'hasPresentation' : ''}`} onFocus={startPresentation}>
+            <div
+                className={`playerCard expanded individualCard ${mediaOnly ? 'mediaOnly' : 'rainbow-shadow'} ${player.presentationVideo ? 'hasPresentation' : ''}`}
+                onMouseEnter={() => startPresentation()}
+            >
                 {cardContent}
             </div>
         ) : (
-            <Link href={`/plantel/${player.id}`} aria-label={`Ver perfil de ${player.name}`} className={`playerCard rosterPlayerCard ${player.presentationVideo ? 'hasPresentation' : ''}`} onFocus={startPresentation}>
+            <article
+                className={`playerCard rosterPlayerCard ${player.presentationVideo ? 'hasPresentation' : ''}`}
+                onMouseEnter={() => startPresentation()}
+            >
                 {cardContent}
-            </Link>
+                <Link
+                    href={`/plantel/${player.id}`}
+                    aria-label={`Ver perfil de ${player.name}`}
+                    className="playerCardProfileLink"
+                />
+            </article>
         )
     );
 });
 
 PlayerCard.displayName = 'PlayerCard';
-

@@ -6,22 +6,24 @@ import { MatchesCalendar } from "@/components/MatchesCalendar/MatchesCalendar";
 import { TablePlayers } from "@/components/TablePlayers/TablePlayers";
 import { usePlayerContext } from "@/context/playerStore";
 import { subscribeToSiteDataChanges } from "@/lib/siteDataSync";
-import type { Match } from "@/types";
+import type { AlbumSticker, Match } from "@/types";
 import { formatTeamDate } from "@/utils/matches";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
-import { FiActivity, FiBarChart2, FiCalendar, FiCheckCircle, FiClock, FiHome, FiLogOut, FiUsers } from "react-icons/fi";
+import { FiActivity, FiBarChart2, FiBookOpen, FiCalendar, FiCheckCircle, FiClock, FiHome, FiLogOut, FiUsers } from "react-icons/fi";
+import { AdminAlbumPanel } from "./AdminAlbumPanel";
 import { AdminMatchesPanel } from "./AdminMatchesPanel";
 import { AdminStatsPanel } from "./AdminStatsPanel";
 import "./_adminDashboard.scss";
 
-type AdminView = "overview" | "players" | "matches" | "stats";
+type AdminView = "overview" | "players" | "matches" | "stats" | "album";
 
 const viewLabels: Record<AdminView, { title: string; description: string }> = {
   overview: { title: "Resumen", description: "Estado general del plantel y los próximos partidos." },
   players: { title: "Plantel", description: "Alta, edición y estado de jugadores y cuerpo técnico." },
   matches: { title: "Partidos", description: "Agenda, resultados y estadísticas de cada encuentro." },
   stats: { title: "Estadísticas", description: "Rendimiento del plantel por mes, año o período completo." },
+  album: { title: "Álbum", description: "Carga, asignación y publicación de las figuritas del plantel." },
 };
 
 function formatMatchDate(value: string) {
@@ -32,9 +34,11 @@ type AdminDashboardProps = {
   nowIso: string;
   initialMatches: Match[];
   initialMatchesError: string | null;
+  initialStickers: AlbumSticker[];
+  initialStickersError: string | null;
 };
 
-export function AdminDashboard({ nowIso, initialMatches, initialMatchesError }: AdminDashboardProps) {
+export function AdminDashboard({ nowIso, initialMatches, initialMatchesError, initialStickers, initialStickersError }: AdminDashboardProps) {
   const router = useRouter();
   const { players, isLoading: playersLoading } = usePlayerContext();
   const [view, setView] = useState<AdminView>("overview");
@@ -87,6 +91,7 @@ export function AdminDashboard({ nowIso, initialMatches, initialMatchesError }: 
     { id: "overview", label: "Resumen", icon: <FiHome /> },
     { id: "players", label: "Plantel", icon: <FiUsers /> },
     { id: "matches", label: "Partidos", icon: <FiCalendar /> },
+    { id: "album", label: "Álbum", icon: <FiBookOpen /> },
     { id: "stats", label: "Estadísticas", icon: <FiBarChart2 /> },
   ];
 
@@ -158,6 +163,7 @@ export function AdminDashboard({ nowIso, initialMatches, initialMatchesError }: 
         )}
         {view === "players" && <TablePlayers />}
         {view === "matches" && <AdminMatchesPanel matches={matches} loading={matchesLoading} onRefresh={loadMatches} players={players} nowIso={nowIso} />}
+        {view === "album" && <AdminAlbumPanel players={players} initialStickers={initialStickers} initialError={initialStickersError} />}
         {view === "stats" && <AdminStatsPanel matches={matches} />}
       </section>
     </div>

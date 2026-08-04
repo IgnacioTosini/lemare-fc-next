@@ -1,4 +1,4 @@
-export type SiteDataScope = "players" | "matches" | "stats";
+export type SiteDataScope = "players" | "matches" | "stats" | "album";
 
 export type SiteDataChange = {
   scope: SiteDataScope;
