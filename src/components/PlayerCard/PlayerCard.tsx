@@ -8,7 +8,6 @@ import { Player } from '../../types';
 import { MorePlayerInfo } from '../MorePlayerInfo/MorePlayerInfo';
 import { CustomListSocialMedia } from '../CustomListSocialMedia/CustomListSocialMedia';
 import { NavLinks } from '../../types/navLinks';
-import { Position } from '../../types/positions';
 import { FiArrowUpRight, FiPlay } from 'react-icons/fi';
 import './_playerCard.scss';
 
@@ -58,13 +57,20 @@ export const PlayerCard = memo(({ player, mediaOnly = false, priority = false }:
     }
 
     const baseImageUrl = mainImage?.url || '/siluetaJugador.jpg';
+    const mediaAspectRatio = mainImage?.width && mainImage.height
+        ? `${mainImage.width} / ${mainImage.height}`
+        : '4 / 5';
     const finalPosterUrl = player.presentationVideo?.posterUrl;
     const showVideo = Boolean(player.presentationVideo && videoStarted && (!videoFinished || !finalPosterUrl));
     const showFinalPoster = Boolean(videoFinished && finalPosterUrl);
 
     const cardContent = (
         <>
-            <div className="playerImageContainer" onMouseEnter={startPresentation}>
+            <div
+                className="playerImageContainer"
+                style={{ aspectRatio: mediaAspectRatio }}
+                onMouseEnter={startPresentation}
+            >
                 {showVideo && player.presentationVideo ? (
                     <video
                         ref={videoRef}
@@ -97,12 +103,6 @@ export const PlayerCard = memo(({ player, mediaOnly = false, priority = false }:
 
                 {player.presentationVideo && !videoStarted && (
                     <span className="presentationBadge" title="Video de presentación"><FiPlay /></span>
-                )}
-
-                {player.position !== Position.CUERPO_TECNICO && player.number !== null && (
-                    <div className="playerNumberContainer">
-                        <span className="playerNumber">{player.number}</span>
-                    </div>
                 )}
             </div>
             {showMorePlayerInfo && (
@@ -157,5 +157,4 @@ export const PlayerCard = memo(({ player, mediaOnly = false, priority = false }:
 });
 
 PlayerCard.displayName = 'PlayerCard';
-
 

@@ -153,8 +153,7 @@
 
     .playerPresentationVideo,
     .playerPresentationPoster {
-        transform: scale(1.2);
-        transform-origin: center;
+        transform: none;
     }
 
     .playerNumberContainer { display: none; }
